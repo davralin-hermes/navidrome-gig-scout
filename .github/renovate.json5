@@ -21,7 +21,49 @@
     automergeType: 'pr',
   },
 
+  customManagers: [
+    {
+      description: 'Keep the CI Python selector aligned with the container runtime',
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.python-version$/'],
+      matchStrings: ['^(?<currentValue>\\d+\\.\\d+)\\s*$'],
+      datasourceTemplate: 'docker',
+      depNameTemplate: 'docker.io/library/python',
+      versioningTemplate: 'docker',
+    },
+    {
+      description: 'Keep Ruff target-version aligned with the container runtime',
+      customType: 'regex',
+      managerFilePatterns: ['/^pyproject\\.toml$/'],
+      matchStrings: ['target-version = "py(?<major>\\d)(?<minor>\\d+)"'],
+      currentValueTemplate: '{{major}}.{{minor}}',
+      autoReplaceStringTemplate: 'target-version = "py{{{replace "\\." "" newValue}}}"',
+      datasourceTemplate: 'docker',
+      depNameTemplate: 'docker.io/library/python',
+      versioningTemplate: 'docker',
+    },
+    {
+      description: 'Keep Mypy python_version aligned with the container runtime',
+      customType: 'regex',
+      managerFilePatterns: ['/^pyproject\\.toml$/'],
+      matchStrings: ['python_version = "(?<currentValue>\\d+\\.\\d+)"'],
+      datasourceTemplate: 'docker',
+      depNameTemplate: 'docker.io/library/python',
+      versioningTemplate: 'docker',
+    },
+  ],
+
   packageRules: [
+    {
+      description: 'Update all Python runtime declarations in one reviewed PR',
+      matchDatasources: ['docker'],
+      matchDepNames: ['python'],
+      groupName: 'Python runtime',
+      commitMessagePrefix: 'feat(runtime): ',
+      commitMessageTopic: 'Python runtime',
+      commitMessageExtra: '( {{currentVersion}} → {{newVersion}} )',
+      automerge: false,
+    },
     {
       description: 'Auto-merge non-breaking updates',
       matchUpdateTypes: ['digest', 'pinDigest', 'patch', 'minor'],
