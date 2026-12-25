@@ -24,7 +24,7 @@ jobs:
         run: uv python install 3.14
 
       - name: Install dependencies
-        run: uv sync --frozen
+        run: uv sync --frozen --python 3.14
 
       - name: Ruff check
         run: uv run ruff check src/ tests/
