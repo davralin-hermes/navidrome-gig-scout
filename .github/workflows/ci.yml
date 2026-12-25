@@ -84,6 +84,7 @@ jobs:
           fi
 
       - name: Trivy - Containerfile config scan
+        id: trivy-config
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         env:
           TRIVY_SKIP_VERSION_CHECK: "true"
@@ -96,13 +97,14 @@ jobs:
           output: trivy-config.sarif
 
       - name: Upload Containerfile SARIF
-        if: always()
+        if: ${{ always() && steps.trivy-config.outcome == 'success' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4
         with:
           sarif_file: trivy-config.sarif
           category: trivy-config
 
       - name: Trivy - image scan
+        id: trivy-image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         env:
           TRIVY_SKIP_VERSION_CHECK: "true"
@@ -117,7 +119,7 @@ jobs:
           output: trivy-image.sarif
 
       - name: Upload image SARIF
-        if: always()
+        if: ${{ always() && steps.trivy-image.outcome == 'success' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4
         with:
           sarif_file: trivy-image.sarif
