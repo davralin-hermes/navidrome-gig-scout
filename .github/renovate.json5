@@ -57,7 +57,7 @@
     {
       description: 'Update all Python runtime declarations in one reviewed PR',
       matchDatasources: ['docker'],
-      matchDepNames: ['python'],
+      matchDepNames: ['python', 'docker.io/library/python'],
       groupName: 'Python runtime',
       commitMessagePrefix: 'feat(runtime): ',
       commitMessageTopic: 'Python runtime',
